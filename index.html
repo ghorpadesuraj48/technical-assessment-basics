@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech Basics - Assessment</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+      max-width: 700px;
+      width: 95%;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 20px;
+    }
+    .user-info input {
+      width: 100%;
+      margin: 6px 0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #0078d7;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover:not(:disabled) {
+      background: #005fa3;
+    }
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    .quiz-section {
+      display: none;
+    }
+    .option {
+      background: #ecf0f1;
+      border-radius: 6px;
+      margin: 6px 0;
+      padding: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .option:hover {
+      background: #0078d7;
+      color: white;
+    }
+    .correct {
+      background: #27ae60 !important;
+      color: white !important;
+    }
+    .timer {
+      text-align: right;
+      color: #e74c3c;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+    .result-section {
+      display: none;
+      text-align: center;
+    }
+    .section-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tech Basics - Freshers 2025 Assessment</h1>
+    <h3 style="text-align: center;">HealthAsyst Pvt Ltd</h3>
+    <div class="user-info">
+      <input type="text" id="name" placeholder="Full Name" />
+      <input
+        type="text"
+        id="empId"
+        placeholder="Employee ID"
+        maxlength="4"
+        pattern="\d{1,4}"
+        title="Employee ID must be up to 4 digits."
+      />
+      <input
+        type="email"
+        id="email"
+        placeholder="Email Address"
+        pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+        title="Enter a valid email address."
+      />
+      <button id="startBtn">Start Assessment</button>
+    </div>
+
+    <div class="quiz-section">
+      <div class="timer">Time left: <span id="time">30:00</span></div>
+      <div class="section-title" id="sectionTitle"></div>
+      <div id="question"></div>
+      <div id="options"></div>
+      <div class="nav-buttons">
+        <button id="prevBtn">Previous</button>
+        <button id="nextBtn">Next</button>
+      </div>
+      <button id="submitBtn" disabled>Submit</button>
+    </div>
+
+    <div class="result-section">
+      <p>Email of your results has been sent to admin.</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+    emailjs.init("TE_mllCX35gV37ipK");
+
+const sections = [
+  {
+    title: "HTML",
+    questions: [
+      {q: "What does HTML stand for?", o: ["High Text Markup Language", "Hyperlinks and Text Markup Language", "Hyper Text Markup Language", "Home Tool Markup Language"], a: "Hyper Text Markup Language"},
+      {q: "Which tag is used for inserting a line break?", o: ["<lb>", "<br>", "<break>", "<hr>"], a: "<br>"},
+      {q: "Which attribute specifies the URL of a link?", o: ["link", "src", "url", "href"], a: "href"},
+      {q: "Which tag creates a hyperlink?", o: ["<a>", "<url>", "<href>", "<link>"], a: "<a>"},
+      {q: "Which is a semantic element in HTML5?", o: ["<main>", "<div>", "<span>", "<b>"], a: "<main>"},
+      {q: "Which tag defines an unordered list?", o: ["<li>", "<ul>", "<ol>", "<list>"], a: "<ul>"},
+      {q: "How do you add an image?", o: ["<source src='image.jpg'>", "<img src=\"image.jpg\">", "<addimage='image.jpg'>", "<image src=\"image.jpg\">"], a: "<img src=\"image.jpg\">"},
+      {q: "Which global attribute uniquely identifies an element?", o: ["id", "name", "class", "style"], a: "id"},
+      {q: "What is the correct HTML for making a checkbox?", o: ["<input type='text'>", "<input type='checkbox'>", "<option>", "<checkbox>"], a: "<input type='checkbox'>"},
+      {q: "Which element is used for the largest heading?", o: ["<h1>", "<h6>", "<h3>", "<heading>"], a: "<h1>"}
+    ]
+  },
+  {
+    title: "CSS",
+    questions: [
+      {q: "What does CSS stand for?", o: ["Colorful Style Sheets", "Cascading Style Sheets", "Creative Style Sheets", "Computer Style Sheets"], a: "Cascading Style Sheets"},
+      {q: "How do you select an element with id 'header'?", o: [".header", "#header", "header", "*header"], a: "#header"},
+      {q: "Which property controls text color?", o: ["text-color", "background-color", "color", "font-style"], a: "color"},
+      {q: "How do you apply a style to all <p> elements?", o: ["*p { }", "p { }", "#p { }", ".p { }"], a: "p { }"},
+      {q: "Which property rounds corners?", o: ["corner-style", "border-radius", "border-round", "radius-corner"], a: "border-radius"},
+      {q: "How do you make text italic in CSS?", o: ["font-type: italic;", "font-style: italic;", "text-italic: yes;", "font-weight: italic;"], a: "font-style: italic;"},
+      {q: "Which property adds space inside an element’s border?", o: ["padding", "spacing", "margin", "gap"], a: "padding"},
+      {q: "Which selector targets a class?", o: ["#classname", ".classname", ":classname", "$classname"], a: ".classname"},
+      {q: "Which unit is relative to viewport width?", o: ["vw", "em", "%", "vh"], a: "vw"},
+      {q: "Which CSS feature enables responsive layouts?", o: ["Specificity", "Inline styles", "Media queries", "ID selectors"], a: "Media queries"}
+    ]
+  },
+  {
+    title: "JavaScript",
+    questions: [
+      {q: "Which keyword declares a variable (ES6+)?", o: ["consta", "let", "var", "int"], a: "let"},
+      {q: "What does '===' do?", o: ["Assignment", "Checks value and type equality", "Compares value only", "Logical AND"], a: "Checks value and type equality"},
+      {q: "Which method removes the last item from an array?", o: ["pop()", "push()", "shift()", "unshift()"], a: "pop()"},
+      {q: "How is a function created?", o: ["function myFunc() {}", "define myFunc() {}", "function: myFunc() {}", "func myFunc() {}"], a: "function myFunc() {}"},
+      {q: "What is typeof null in JS?", o: ["object", "null", "boolean", "undefined"], a: "object"},
+      {q: "How to write an array literal?", o: ["let arr = [];", "array arr = []", "let arr = new Array();", "let arr = ();"], a: "let arr = [];"},
+      {q: "Which method adds item(s) to array end?", o: ["push()", "concat()", "shift()", "pop()"], a: "push()"},
+      {q: "What does NaN mean?", o: ["Not a Number", "Native Number", "Null and Nothing", "Not an Array Number"], a: "Not a Number"},
+      {q: "Which symbol is for template literals?", o: ["`", "'", "$", "\""], a: "`"},
+      {q: "Which operator checks both value and type?", o: [">=", "===", "==", "||"], a: "==="}
+    ]
+  },
+  {
+    title: "Basics of C#",
+    questions: [
+      {q: "Which keyword declares a variable in C#?", o: ["dynamic", "int", "let", "var"], a: "int"},
+      {q: "How do you declare a constant in C#?", o: ["readonly", "const", "final", "static"], a: "const"},
+      {q: "What is the entry point method for C# app?", o: ["Begin", "Start", "Main", "Init"], a: "Main"},
+      {q: "What type stores true/false values?", o: ["int", "bool", "flag", "boolean"], a: "bool"},
+      {q: "How do you instantiate an object?", o: ["new ClassName();", "ClassName();", "instantiate(ClassName);", "var object = ClassName;"], a: "new ClassName();"},
+      {q: "Which symbol for class inheritance?", o: ["is", "extends", ":", "->"], a: ":"},
+      {q: "Default value of int variable?", o: ["null", "1", "0", "undefined"], a: "0"},
+      {q: "How to define a no-return method?", o: ["int MyMethod() {}", "void MyMethod() {}", "returnless MyMethod() {}", "method MyMethod() {}"], a: "void MyMethod() {}"},
+      {q: "Which collection stores key-value pairs?", o: ["Dictionary", "Array", "List", "HashSet"], a: "Dictionary"},
+      {q: "What does 'protected' mean?", o: ["Accessible in same class only", "Accessible in derived classes", "Accessible everywhere", "Accessible in current assembly"], a: "Accessible in derived classes"}
+    ]
+  },
+  {
+    title: "JavaScript Snippet Output",
+    questions: [
+      {q: "Output? let x=5;x++;x;", o: ["5", "6", "Error", "0"], a: "6"},
+      {q: "What does [1,2,3].length return?", o: ["undefined", "2", "3", "1"], a: "3"},
+      {q: "console.log(typeof true);", o: ["boolean", "string", "object", "number"], a: "boolean"},
+      {q: "'10' == 10?", o: ["10", "Error", "false", "true"], a: "true"},
+      {q: "['a','b'].includes('b')", o: ["Error", "true", "false", "undefined"], a: "true"},
+      {q: "console.log('5' + 5);", o: ["Error", "10", "5", "55"], a: "55"},
+      {q: "(function(){ return 2*3; })();", o: ["NaN", "23", "undefined", "6"], a: "6"},
+      {q: "var a; console.log(a);", o: ["Error", "undefined", "null", "0"], a: "undefined"},
+      {q: "[1,2,3].pop(); [1,2,3].length", o: ["3", "Error", "1", "2"], a: "2"},
+      {q: "console.log(2*'2');", o: ["Error", "4", "22", "NaN"], a: "4"}
+    ]
+  },
+  {
+    title: "C# Snippet Output",
+    questions: [
+      {q: "int x=10;Console.Write(x/2);", o: ["0", "5", "10", "2"], a: "5"},
+      {q: "string s = \".NET\"; s.Length?", o: ["3", "4", "0", "1"], a: "4"},
+      {q: "Console.WriteLine(8==8);", o: ["Error", "8", "True", "False"], a: "True"},
+      {q: "bool f = false; Console.WriteLine(!f);", o: ["True", "False", "Error", "0"], a: "True"},
+      {q: "int[] arr={2,4}; arr[1];", o: ["0", "4", "Error", "2"], a: "4"},
+      {q: "var list = new List<int>(); list.Add(5); list.Count;", o: ["Error", "1", "0", "5"], a: "1"},
+      {q: "Console.WriteLine(3<2? \"Yes\": \"No\");", o: ["False", "Yes", "No", "True"], a: "No"},
+      {q: "string s = null; IsNullOrEmpty(s)?", o: ["Error", "null", "True", "False"], a: "True"},
+      {q: "Console.WriteLine(2+\".0\");", o: ["2.0", "2", "Error", "0"], a: "2.0"},
+      {q: "int a=5; a*=2; a;", o: ["2", "10", "5", "7"], a: "10"}
+    ]
+  }
+];
+
+
+    let flatQuestions = [];
+    let sectionMap = [];
+    sections.forEach((section, sIndex) => {
+      section.questions.forEach((q, qIndex) => {
+        flatQuestions.push({...q, section: section.title});
+        sectionMap.push(sIndex);
+      });
+    });
+
+    // Add this snippet below to randomize questions:
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    // Combine flatQuestions and sectionMap for shuffle keeping sync
+    let combined = flatQuestions.map((q, idx) => ({ question: q, sectionIdx: sectionMap[idx]}));
+    shuffleArray(combined);
+    flatQuestions = combined.map(x => x.question);
+    sectionMap = combined.map(x => x.sectionIdx);
+
+    let current = 0;
+    let answers = new Array(flatQuestions.length).fill(null);
+    let timer;
+    let timeLeft = 30 * 60; // 30 minutes
+    let sectionScores = new Array(sections.length).fill(0);
+
+    const nameField = document.getElementById("name");
+    const empField = document.getElementById("empId");
+    const emailField = document.getElementById("email");
+    const quizSection = document.querySelector(".quiz-section");
+    const userInfo = document.querySelector(".user-info");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const timeEl = document.getElementById("time");
+    const resultSection = document.querySelector(".result-section");
+    const submitBtn = document.getElementById("submitBtn");
+    const sectionTitleEl = document.getElementById("sectionTitle");
+
+    const storageKey = "quizAppState";
+    const emailFlagKey = "quizEmailSent";
+
+    function loadState() {
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) return false;
+      try {
+        const state = JSON.parse(saved);
+        if (state.name && state.empId && state.email &&
+            Array.isArray(state.answers) && typeof state.current === "number" &&
+            typeof state.timeLeft === "number") {
+          nameField.value = state.name;
+          empField.value = state.empId;
+          emailField.value = state.email;
+          answers = state.answers;
+          current = state.current;
+          timeLeft = state.timeLeft;
+          return true;
+        }
+      } catch { }
+      return false;
+    }
+    function saveState() {
+      const state = {
+        name: nameField.value,
+        empId: empField.value,
+        email: emailField.value,
+        answers,
+        current,
+        timeLeft
+      };
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+    function clearState() {
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(emailFlagKey);
+    }
+
+    function updateSectionScores() {
+      sectionScores.fill(0);
+      flatQuestions.forEach((q, index) => {
+      if (answers[index] === q.a) {
+        const sIndex = sections.findIndex(s => s.title === q.section);
+        if (sIndex !== -1) sectionScores[sIndex]++;
+      }
+    });
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${m}:${s < 10 ? "0" + s : s}`;
+    }
+    function loadQuestion() {
+      const q = flatQuestions[current];
+      sectionTitleEl.textContent = `Section: ${q.section}`;
+      questionEl.textContent = `${current + 1}. ${q.q}`;
+      optionsEl.innerHTML = "";
+      q.o.forEach(opt => {
+        const div = document.createElement("div");
+        div.textContent = opt;
+        div.classList.add("option");
+        if (answers[current] === opt) div.classList.add("correct");
+        div.onclick = () => {
+          answers[current] = opt;
+          document.querySelectorAll(".option").forEach(x => x.classList.remove("correct"));
+          div.classList.add("correct");
+          toggleSubmit();
+          saveState();
+        };
+        optionsEl.appendChild(div);
+      });
+
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === flatQuestions.length - 1;
+      toggleSubmit();
+    }
+    function startTimer() {
+      timeEl.textContent = formatTime(timeLeft);
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = formatTime(timeLeft);
+        saveState();
+        if (timeLeft <= 0) {
+          alert("Time is up!");
+          endQuiz();
+        }
+      }, 1000);
+    }
+    function toggleSubmit() {
+      const allAnswered = answers.every(a => a !== null);
+      submitBtn.disabled = !(current === flatQuestions.length - 1 && allAnswered);
+    }
+    function endQuiz() {
+      clearInterval(timer);
+      updateSectionScores();
+      quizSection.style.display = "none";
+      resultSection.style.display = "block";
+      const total = sectionScores.reduce((a, b) => a + b, 0);
+
+      // Only send email if not already sent for this attempt
+      if (!localStorage.getItem(emailFlagKey)) {
+        emailjs.send("service_hcoaac4", "template_eebywzc", {
+          from_name: nameField.value,
+          employee_id: empField.value,
+          user_email: emailField.value,
+          section_scores: sectionScores.map((score, i) => `${sections[i].title}: ${score}/${sections[i].questions.length}`).join(", "),
+          total_score: `${total} / ${flatQuestions.length}`,
+          admin_email: "surajghorpade748@gmail.com"
+        }).then(function() {
+          localStorage.setItem(emailFlagKey, "yes");
+          clearState();
+        }, function(error) {
+          alert("Email sending failed. Please contact admin or screenshot this page.");
+        });
+      }
+      clearState();
+    }
+
+    // NAVIGATION
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    prevBtn.onclick = () => {
+      if (current > 0) {
+        current--;
+        loadQuestion();
+        ensureFullscreen();
+      }
+    };
+
+    nextBtn.onclick = () => {
+      if (current < flatQuestions.length - 1) {
+        current++;
+        loadQuestion();
+        ensureFullscreen();
+      }
+    };
+
+    submitBtn.onclick = endQuiz;
+
+    document.getElementById("startBtn").onclick = () => {
+      if (!nameField.value || !empField.value || !emailField.value) {
+        alert("Please fill all details!");
+        ensureFullscreen();
+        return;
+      }
+      if (!/^\d{1,4}$/.test(empField.value)) {
+        alert("Employee ID must be up to 4 digits.");
+        return;
+      }
+      if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(emailField.value.toLowerCase())) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+      // Only resume if quiz has not previously been submitted.
+      if (!localStorage.getItem(emailFlagKey)) {
+        const saved = loadState();
+        userInfo.style.display = "none";
+        quizSection.style.display = "block";
+        loadQuestion();
+        if(!saved) {
+          timeLeft = 30 * 60;
+        }
+        startTimer();
+      } else {
+        clearState();
+        window.location.reload();
+      }
+    };
+
+    window.onload = () => {
+      if(localStorage.getItem(emailFlagKey)){
+        clearState();
+      }
+      else if(loadState()){
+        userInfo.style.display = "none";
+        quizSection.style.display = "block";
+        loadQuestion();
+        startTimer();
+      }
+    };
+
+
+    // Disable right-click context menu
+document.addEventListener('contextmenu', function(e) {
+  alert("Right-click is disabled on this page.");
+  e.preventDefault();
+}, false);
+
+// Detect F12 keypress to open DevTools
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J'))) {
+    alert("Opening Developer Tools is disabled.");
+    e.preventDefault();
+  }
+});
+
+// Detect DevTools console open (heuristic)
+(function() {
+  let devtoolsOpen = false;
+  const threshold = 160;
+  const element = new Image();
+  Object.defineProperty(element, 'id', {
+    get: function() {
+      devtoolsOpen = true;
+      alert("Developer tools detected. Please close to continue.");
+      throw new Error("DevTools detected");
+    }
+  });
+  setInterval(function() {
+    devtoolsOpen = false;
+    console.log(element);
+    console.clear();
+  }, 1000);
+})();
+
+  document.addEventListener('copy', function(e) {
+  e.preventDefault();
+  alert('Copying is disabled.');
+});
+document.addEventListener('cut', function(e) {
+  e.preventDefault();
+  alert('Cutting is disabled.');
+});
+document.addEventListener('paste', function(e) {
+  e.preventDefault();
+  alert('Pasting is disabled.');
+});
+
+function requestFullscreen() {
+  const elem = document.documentElement;
+  if (elem.requestFullscreen) {
+    elem.requestFullscreen();
+  } else if (elem.webkitRequestFullscreen) { /* Safari */
+    elem.webkitRequestFullscreen();
+  } else if (elem.msRequestFullscreen) { /* IE11 */
+    elem.msRequestFullscreen();
+  }
+}
+
+window.onload = function() {
+  requestFullscreen();
+  // Optionally show a message or repeatedly request fullscreen if not activated
+  if (!document.fullscreenElement) {
+    alert("Please enable fullscreen mode for best experience.");
+    // You could also retry requestFullscreen here or after delay
+  }
+};
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+}
+
+function ensureFullscreen() {
+  if (!isFullscreen()) {
+    alert("Please enable fullscreen to continue the quiz.");
+    const elem = document.documentElement;
+    if (elem.requestFullscreen) {
+      elem.requestFullscreen();
+    } else if (elem.webkitRequestFullscreen) {
+      elem.webkitRequestFullscreen();
+    } else if (elem.msRequestFullscreen) {
+      elem.msRequestFullscreen();
+    }
+  }
+}
+
+  </script>
+</body>
+</html>
