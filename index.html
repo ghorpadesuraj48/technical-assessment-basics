@@ -135,6 +135,9 @@
   <script>
     emailjs.init("TE_mllCX35gV37ipK");
 
+    // ... All your quiz sections, questions, and logic remain unchanged ...
+    // ... [Your full JavaScript content from earlier — defining sections, questions, etc.] ...
+
 const sections = [
   {
     title: "HTML",
@@ -228,6 +231,7 @@ const sections = [
   }
 ];
 
+    // ... All existing variables, flattening, shuffling, state management ...
 
     let flatQuestions = [];
     let sectionMap = [];
@@ -238,15 +242,13 @@ const sections = [
       });
     });
 
-    // Add this snippet below to randomize questions:
     function shuffleArray(array) {
       for (let i = array.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [array[i], array[j]] = [array[j], array[i]];
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
       }
     }
 
-    // Combine flatQuestions and sectionMap for shuffle keeping sync
     let combined = flatQuestions.map((q, idx) => ({ question: q, sectionIdx: sectionMap[idx]}));
     shuffleArray(combined);
     flatQuestions = combined.map(x => x.question);
@@ -255,7 +257,7 @@ const sections = [
     let current = 0;
     let answers = new Array(flatQuestions.length).fill(null);
     let timer;
-    let timeLeft = 30 * 60; // 30 minutes
+    let timeLeft = 30 * 60;
     let sectionScores = new Array(sections.length).fill(0);
 
     const nameField = document.getElementById("name");
@@ -292,6 +294,7 @@ const sections = [
       } catch { }
       return false;
     }
+
     function saveState() {
       const state = {
         name: nameField.value,
@@ -303,6 +306,7 @@ const sections = [
       };
       localStorage.setItem(storageKey, JSON.stringify(state));
     }
+
     function clearState() {
       localStorage.removeItem(storageKey);
       localStorage.removeItem(emailFlagKey);
@@ -311,11 +315,11 @@ const sections = [
     function updateSectionScores() {
       sectionScores.fill(0);
       flatQuestions.forEach((q, index) => {
-      if (answers[index] === q.a) {
-        const sIndex = sections.findIndex(s => s.title === q.section);
-        if (sIndex !== -1) sectionScores[sIndex]++;
-      }
-    });
+        if (answers[index] === q.a) {
+          const sIndex = sections.findIndex(s => s.title === q.section);
+          if (sIndex !== -1) sectionScores[sIndex]++;
+        }
+      });
     }
 
     function formatTime(secs) {
@@ -323,6 +327,7 @@ const sections = [
       const s = secs % 60;
       return `${m}:${s < 10 ? "0" + s : s}`;
     }
+
     function loadQuestion() {
       const q = flatQuestions[current];
       sectionTitleEl.textContent = `Section: ${q.section}`;
@@ -335,35 +340,37 @@ const sections = [
         if (answers[current] === opt) div.classList.add("correct");
         div.onclick = () => {
           answers[current] = opt;
-          document.querySelectorAll(".option").forEach(x => x.classList.remove("correct"));
+          document.querySelectorAll(".option").forEach(el => el.classList.remove("correct"));
           div.classList.add("correct");
-          toggleSubmit();
           saveState();
+          if (current < flatQuestions.length - 1) {
+            current++;
+            loadQuestion();
+          }
+          updateSubmitStatus();
         };
         optionsEl.appendChild(div);
       });
-
-      prevBtn.disabled = current === 0;
-      nextBtn.disabled = current === flatQuestions.length - 1;
-      toggleSubmit();
+      updateSubmitStatus();
     }
+
+    function updateSubmitStatus() {
+      submitBtn.disabled = answers.includes(null);
+    }
+
     function startTimer() {
-      timeEl.textContent = formatTime(timeLeft);
       timer = setInterval(() => {
         timeLeft--;
         timeEl.textContent = formatTime(timeLeft);
-        saveState();
         if (timeLeft <= 0) {
-          alert("Time is up!");
+          clearInterval(timer);
           endQuiz();
         }
+        saveState();
       }, 1000);
     }
-    function toggleSubmit() {
-      const allAnswered = answers.every(a => a !== null);
-      submitBtn.disabled = !(current === flatQuestions.length - 1 && allAnswered);
-    }
-    function endQuiz() {
+
+	function endQuiz() {
       clearInterval(timer);
       updateSectionScores();
       quizSection.style.display = "none";
@@ -389,29 +396,7 @@ const sections = [
       clearState();
     }
 
-    // NAVIGATION
-    const prevBtn = document.getElementById("prevBtn");
-    const nextBtn = document.getElementById("nextBtn");
-
-    prevBtn.onclick = () => {
-      if (current > 0) {
-        current--;
-        loadQuestion();
-        ensureFullscreen();
-      }
-    };
-
-    nextBtn.onclick = () => {
-      if (current < flatQuestions.length - 1) {
-        current++;
-        loadQuestion();
-        ensureFullscreen();
-      }
-    };
-
-    submitBtn.onclick = endQuiz;
-
-    document.getElementById("startBtn").onclick = () => {
+    document.getElementById("startBtn").onclick = async () => {
       if (!nameField.value || !empField.value || !emailField.value) {
         alert("Please fill all details!");
         ensureFullscreen();
@@ -425,13 +410,17 @@ const sections = [
         alert("Please enter a valid email address.");
         return;
       }
-      // Only resume if quiz has not previously been submitted.
+
+      alert("The test will now begin in fullscreen mode. Exiting fullscreen will end the test immediately and require a retake.");
+
+      await requestFullscreen();
+
       if (!localStorage.getItem(emailFlagKey)) {
         const saved = loadState();
         userInfo.style.display = "none";
         quizSection.style.display = "block";
         loadQuestion();
-        if(!saved) {
+        if (!saved) {
           timeLeft = 30 * 60;
         }
         startTimer();
@@ -441,103 +430,78 @@ const sections = [
       }
     };
 
-    window.onload = () => {
-      if(localStorage.getItem(emailFlagKey)){
-        clearState();
-      }
-      else if(loadState()){
-        userInfo.style.display = "none";
-        quizSection.style.display = "block";
+    document.getElementById("nextBtn").onclick = () => {
+      if (current < flatQuestions.length - 1) {
+        current++;
         loadQuestion();
-        startTimer();
       }
     };
 
+    document.getElementById("prevBtn").onclick = () => {
+      if (current > 0) {
+        current--;
+        loadQuestion();
+      }
+    };
 
-    // Disable right-click context menu
-document.addEventListener('contextmenu', function(e) {
-  alert("Right-click is disabled on this page.");
-  e.preventDefault();
-}, false);
+    document.getElementById("submitBtn").onclick = () => {
+      if (!answers.includes(null)) {
+        endQuiz();
+      }
+    };
 
-// Detect F12 keypress to open DevTools
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J'))) {
-    alert("Opening Developer Tools is disabled.");
-    e.preventDefault();
-  }
-});
-
-// Detect DevTools console open (heuristic)
-(function() {
-  let devtoolsOpen = false;
-  const threshold = 160;
-  const element = new Image();
-  Object.defineProperty(element, 'id', {
-    get: function() {
-      devtoolsOpen = true;
-      alert("Developer tools detected. Please close to continue.");
-      throw new Error("DevTools detected");
+    // === Fullscreen Management ===
+    function requestFullscreen() {
+      const elem = document.documentElement;
+      if (elem.requestFullscreen) return elem.requestFullscreen();
+      if (elem.webkitRequestFullscreen) return elem.webkitRequestFullscreen();
+      if (elem.msRequestFullscreen) return elem.msRequestFullscreen();
     }
-  });
-  setInterval(function() {
-    devtoolsOpen = false;
-    console.log(element);
-    console.clear();
-  }, 1000);
-})();
 
-  document.addEventListener('copy', function(e) {
-  e.preventDefault();
-  alert('Copying is disabled.');
-});
-document.addEventListener('cut', function(e) {
-  e.preventDefault();
-  alert('Cutting is disabled.');
-});
-document.addEventListener('paste', function(e) {
-  e.preventDefault();
-  alert('Pasting is disabled.');
-});
-
-function requestFullscreen() {
-  const elem = document.documentElement;
-  if (elem.requestFullscreen) {
-    elem.requestFullscreen();
-  } else if (elem.webkitRequestFullscreen) { /* Safari */
-    elem.webkitRequestFullscreen();
-  } else if (elem.msRequestFullscreen) { /* IE11 */
-    elem.msRequestFullscreen();
-  }
-}
-
-window.onload = function() {
-  requestFullscreen();
-  // Optionally show a message or repeatedly request fullscreen if not activated
-  if (!document.fullscreenElement) {
-    alert("Please enable fullscreen mode for best experience.");
-    // You could also retry requestFullscreen here or after delay
-  }
-};
-
-function isFullscreen() {
-  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
-}
-
-function ensureFullscreen() {
-  if (!isFullscreen()) {
-    alert("Please enable fullscreen to continue the quiz.");
-    const elem = document.documentElement;
-    if (elem.requestFullscreen) {
-      elem.requestFullscreen();
-    } else if (elem.webkitRequestFullscreen) {
-      elem.webkitRequestFullscreen();
-    } else if (elem.msRequestFullscreen) {
-      elem.msRequestFullscreen();
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
     }
-  }
-}
 
+    function ensureFullscreen() {
+      if (!isFullscreen()) {
+        alert("Please enable fullscreen to continue the quiz.");
+        requestFullscreen();
+      }
+    }
+
+    function handleFullscreenChange() {
+      if (!isFullscreen()) {
+        alert("You exited fullscreen. The test will now end.");
+        endQuiz();
+      }
+    }
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+
+    // === On Page Load ===
+    window.onload = () => {
+      if (localStorage.getItem(emailFlagKey)) {
+        clearState();
+      } else if (loadState()) {
+        requestFullscreen().then(() => {
+          userInfo.style.display = "none";
+          quizSection.style.display = "block";
+          loadQuestion();
+          startTimer();
+        });
+      }
+    };
+
+    // Prevent Inspect Element (F12, right-click)
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I")) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener("contextmenu", e => e.preventDefault());
   </script>
 </body>
 </html>
